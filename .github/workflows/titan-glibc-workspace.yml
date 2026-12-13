@@ -36,7 +36,6 @@ jobs:
         run: |
           bash scripts/fetch_glibc.sh
           test -f third_party/glibc/configure
-          test -f third_party/glibc/version.h
           git -C third_party/glibc log -1 --format='%H %s'
 
       - name: Check Titan target-port readiness

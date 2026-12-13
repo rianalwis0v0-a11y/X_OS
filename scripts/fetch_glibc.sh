@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEST="${ROOT}/third_party/glibc"
 REPO="https://sourceware.org/git/glibc.git"
-BRANCH="release/2.44/master"
+BRANCH="${GLIBC_BRANCH:-release/2.44/master}"
 
 mkdir -p "${ROOT}/third_party"
 

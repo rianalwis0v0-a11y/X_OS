@@ -21,7 +21,7 @@ else
     git clone --depth 1 --branch "${BRANCH}" "${REPO}" "${DEST}"
 fi
 
-if [[ ! -f "${DEST}/version.h" || ! -f "${DEST}/configure" ]]; then
+if [[ ! -f "${DEST}/Makeconfig" || ! -f "${DEST}/configure" ]]; then
     echo "Fetched tree does not look like a glibc source checkout." >&2
     exit 3
 fi

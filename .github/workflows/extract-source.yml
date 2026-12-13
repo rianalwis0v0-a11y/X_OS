@@ -1,0 +1,73 @@
+name: Extract X_OS source archive
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Extract source without build artifacts
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import os
+
+          archive = Path("X_OS_Production_v1_Source.zip")
+          if not archive.is_file():
+              raise SystemExit("X_OS_Production_v1_Source.zip is missing")
+
+          root = "X_OS_Production_v1_Source/"
+          excluded_dirs = {"build", "kernel.old", "boot.old"}
+          excluded_suffixes = (
+              ".o", ".a", ".so", ".dll", ".exe", ".bin", ".elf", ".titan",
+              ".backup", ".backup2", ".backup3", ".bak", ".old", ".beforefix",
+          )
+          extracted = 0
+
+          with ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  name = info.filename
+                  if info.is_dir() or not name.startswith(root):
+                      continue
+                  rel = name[len(root):]
+                  parts = Path(rel).parts
+                  if not parts or any(p in excluded_dirs for p in parts):
+                      continue
+                  if rel == "qemu.log" or Path(rel).name.lower().endswith(excluded_suffixes):
+                      continue
+                  target = Path(rel)
+                  if target.is_absolute() or ".." in target.parts or ".git" in target.parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(zf.read(info))
+                  extracted += 1
+
+          Path(".gitignore").write_text(
+              "# Generated build output\n/build/\n**/build/\n*.o\n*.a\n*.so\n"
+              "*.elf\n*.bin\n*.titan\nqemu.log\n",
+              encoding="utf-8",
+          )
+          print(f"Extracted {extracted} source files; build outputs and legacy snapshots excluded.")
+          PY
+      - name: Commit extracted source
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Import X_OS source tree (exclude build artifacts)"
+            git push
+          fi

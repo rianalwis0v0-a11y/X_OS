@@ -1,0 +1,95 @@
+name: Prepare Titan + glibc workspace
+
+on:
+  workflow_dispatch:
+    inputs:
+      glibc_branch:
+        description: "GNU glibc branch to fetch"
+        required: true
+        default: "release/2.44/master"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Fetch and package Titan/glibc sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out X_OS
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Install glibc build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git build-essential gawk bison python3 texinfo perl
+
+      - name: Fetch upstream glibc
+        env:
+          GLIBC_BRANCH: ${{ inputs.glibc_branch }}
+        run: |
+          bash scripts/fetch_glibc.sh
+          test -f third_party/glibc/configure
+          test -f third_party/glibc/version.h
+          git -C third_party/glibc log -1 --format='%H %s'
+
+      - name: Check Titan target-port readiness
+        id: readiness
+        shell: bash
+        run: |
+          GLIBC=third_party/glibc
+          TARGET=x86_64-unknown-titan-gnu
+          {
+            echo "## Titan glibc port readiness"
+            echo
+            echo "- Upstream source: fetched"
+            echo "- Proposed target: `$TARGET`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if "$GLIBC/scripts/config.sub" "$TARGET" >/tmp/titan-config-sub.txt 2>&1; then
+            echo "- GNU config.sub: recognizes target"
+            echo "target_supported=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "- GNU config.sub: **does not recognize target yet**"
+            echo '  `'"$(cat /tmp/titan-config-sub.txt)"'`' >> "$GITHUB_STEP_SUMMARY"
+            echo "target_supported=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ -d "$GLIBC/sysdeps/titan" ]; then
+            echo "- glibc Titan sysdeps directory: present"
+          else
+            echo "- glibc Titan sysdeps directory: **not implemented yet**"
+          fi
+
+          echo
+          echo "This workflow fetches and packages source. It does not claim to compile glibc or produce a bootable OS."
+          echo "The Titan compiler backend and required kernel/POSIX interfaces must be implemented before a real target build."
+
+      - name: Assemble source workspace
+        run: |
+          mkdir -p workspace/X_OS workspace/glibc
+          git archive HEAD | tar -x -C workspace/X_OS
+          cp -a third_party/glibc/. workspace/glibc/
+          {
+            echo "X_OS commit: $(git rev-parse HEAD)"
+            echo "glibc branch: ${{ inputs.glibc_branch }}"
+            echo "glibc commit: $(git -C third_party/glibc rev-parse HEAD)"
+            echo "proposed target: x86_64-unknown-titan-gnu"
+            echo "target recognized by config.sub: ${{ steps.readiness.outputs.target_supported }}"
+            echo "status: source workspace only; no successful Titan glibc build or bootable OS is claimed"
+          } > workspace/BUILD-STATUS.txt
+          tar -czf titan-glibc-workspace.tar.gz -C workspace .
+
+      - name: Upload combined source workspace
+        uses: actions/upload-artifact@v4
+        with:
+          name: titan-glibc-workspace
+          path: titan-glibc-workspace.tar.gz
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,10 @@
+# Generated build output
+/build/
+**/build/
+*.o
+*.a
+*.so
+*.elf
+*.bin
+*.titan
+qemu.log

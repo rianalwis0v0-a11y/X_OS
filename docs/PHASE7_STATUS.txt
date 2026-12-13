@@ -1,0 +1,21 @@
+Titan Phase 7 Complete
+
+Added:
+
+[x] stdio.h
+[x] puts()
+[x] putchar()
+[x] write syscall wrapper
+[x] exit()
+[x] crt0 startup
+[x] kernel write bridge
+[x] libc build update
+
+
+Next:
+
+1. ELF process creation
+2. user stack builder
+3. ELF memory mapping
+4. argv/env support
+5. first user program

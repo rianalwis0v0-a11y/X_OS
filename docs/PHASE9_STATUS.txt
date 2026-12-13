@@ -1,0 +1,19 @@
+Titan Phase 9 Complete
+
+Added:
+
+[x] argv support
+[x] env support
+[x] user stack builder
+[x] address space layer
+[x] first userspace program
+[x] CRT startup
+
+
+Next:
+
+1. page tables
+2. user/kernel separation
+3. ring3 transition
+4. build init ELF
+5. run first userspace binary

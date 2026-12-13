@@ -1,0 +1,18 @@
+Titan Phase 10 Complete
+
+Added:
+
+[x] paging framework
+[x] user memory flags
+[x] user/kernel boundary
+[x] ELF permissions
+[x] init loader framework
+
+
+Next:
+
+1. build libtglibc.a
+2. compile init ELF
+3. link ELF loader
+4. execute first program
+5. create ISO

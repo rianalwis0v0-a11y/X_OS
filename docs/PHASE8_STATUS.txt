@@ -1,0 +1,19 @@
+Titan Phase 8 Complete
+
+Added:
+
+[x] process object
+[x] PID system
+[x] ELF execution layer
+[x] ELF memory bridge
+[x] user stack builder
+[x] user entry framework
+
+
+Next:
+
+1. argv/env stack
+2. page mapping
+3. ring3/user mode
+4. link libtglibc.a
+5. compile first user program

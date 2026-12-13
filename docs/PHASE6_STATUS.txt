@@ -1,0 +1,17 @@
+Titan Phase 6 Complete
+
+Added:
+
+[x] malloc bridge
+[x] free bridge
+[x] syscall ABI
+[x] errno support
+[x] kernel memory syscall layer
+
+Next:
+
+1. stdio bridge
+2. write syscall
+3. crt0 startup
+4. ELF user process loader
+5. build libtglibc.a

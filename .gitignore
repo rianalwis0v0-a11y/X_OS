@@ -8,3 +8,7 @@
 *.bin
 *.titan
 qemu.log
+
+# Downloaded upstream source and target sysroot (not vendored)
+/third_party/glibc/
+/sysroot/
